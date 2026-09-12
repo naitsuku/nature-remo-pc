@@ -46,12 +46,30 @@ Electron 版とまったく同じ画面で、同じトークンを共有する�
 
 ```bash
 npm run dist:mac    # dmg + zip（arm64 / x64）
-npm run dist:win    # NSIS インストーラ + ポータブル（x64 / arm64）
+npm run dist:win    # NSIS インストーラ + zip + ポータブル
 npm run dist        # 両方
 npm run pack        # 未圧縮の .app / unpacked のみ（動作確認用）
 ```
 
 macOS から Windows 版をビルドするには wine が必要（`brew install --cask wine-stable`）。
+
+成果物名には OS 名を入れてある。`${productName}-${version}-${arch}.${ext}` のままだと
+macOS の zip と Windows の zip が同名になり、後から生成した方が先のものを黙って
+上書きする。NSIS とポータブルも同じ理由で `-setup` / `-portable` を付けている。
+
+### Windows ARM64 では zip を使う
+
+**electron-builder の `portable` ターゲットは arm64 で壊れた実行ファイルを吐く。**
+ダブルクリックしても何も起きず、コマンドラインから起動すると `%TEMP%` への展開すら
+行われないまま ExitCode 1 で即終了する。同じ設定の x64 ポータブルは正常に動くので、
+arm64 固有の問題（Windows 11 ARM64 の x86 エミュレーション自体は正常で、無関係）。
+
+そのため portable は x64 のみとし、ARM64 Windows には zip を配る。zip は Electron の
+実行ファイルをそのまま固めたもので、展開して `Nature Remo PC.exe` を起動するだけ。
+Windows 11 ARM64 (build 26200) で動作を確認済み。
+
+x64 版のインストーラとポータブルは ARM64 Windows でもエミュレーションで動くが、
+ネイティブの zip の方が速い。
 
 **署名していない**ので、配布して他人の環境で開くと警告が出る。自分で使う分には、
 macOS なら初回だけ右クリック →「開く」、Windows なら SmartScreen の

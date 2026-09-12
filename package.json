@@ -27,7 +27,7 @@
   "build": {
     "appId": "io.github.naitsuku.nature-remo-pc",
     "productName": "Nature Remo PC",
-    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -90,10 +90,16 @@
           ]
         },
         {
-          "target": "portable",
+          "target": "zip",
           "arch": [
             "x64",
             "arm64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
           ]
         }
       ]
@@ -104,7 +110,7 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "shortcutName": "Nature Remo PC",
-      "artifactName": "${productName}-${version}-${arch}-setup.${ext}"
+      "artifactName": "${productName}-${version}-win-${arch}-setup.${ext}"
     },
     "linux": {
       "icon": "build/icon.png",
@@ -114,7 +120,7 @@
       ]
     },
     "portable": {
-      "artifactName": "${productName}-${version}-${arch}-portable.${ext}"
+      "artifactName": "${productName}-${version}-win-${arch}-portable.${ext}"
     }
   }
 }
