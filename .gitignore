@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+# 絶対にコミットしない: ローカル設定（アクセストークンを含む）
+config.json
+.env

@@ -1,0 +1,105 @@
+# Nature Remo PC
+
+Nature Remo を PC から操作する。CLI と ローカル Web UI。エアコンの温度制御が主目的。
+依存パッケージゼロ（Node.js 18+ の標準機能のみ）。macOS / Windows / Linux で同じコードが動く。
+
+## セットアップ
+
+```bash
+node bin/remo.mjs login <アクセストークン>
+```
+
+トークンは https://home.nature.global/ にログインして「Generate access token」で発行する。
+保存先は OS 標準の設定ディレクトリ（権限 600）:
+
+| OS | 保存先 |
+|---|---|
+| macOS | `~/Library/Application Support/nature-remo-pc/config.json` |
+| Windows | `%APPDATA%\nature-remo-pc\config.json` |
+| Linux | `~/.config/nature-remo-pc/config.json` |
+
+環境変数 `NATURE_REMO_TOKEN` でも指定でき、そちらが優先される。
+
+## ローカル Web UI
+
+```bash
+npm start
+```
+
+`http://127.0.0.1:7645` が既定ブラウザで開く。`--no-open` で自動起動を抑止、`PORT` で変更可能。
+
+## CLI
+
+```bash
+node bin/remo.mjs status        # 室温・エアコン設定・API残量
+node bin/remo.mjs temp 26       # 設定温度
+node bin/remo.mjs up 2          # 現在値から +2℃
+node bin/remo.mjs mode warm     # cool | warm | dry | blow | auto
+node bin/remo.mjs fan auto      # 1 | 2 | 3 | 4 | auto
+node bin/remo.mjs swing on
+node bin/remo.mjs off           # 電源オフ
+node bin/remo.mjs light on
+node bin/remo.mjs list          # 家電一覧（ID付き）
+node bin/remo.mjs raw /1/devices
+```
+
+エアコンが複数ある場合は `--ac <名前の一部|ID>` で対象を指定する。`--json` で機械可読出力。
+
+温度やモードは機種ごとの許容値を `GET /1/appliances` の `aircon.range` から取得して
+**API を叩く前に**検証するので、無効値でレート制限を浪費しない。
+
+## 構成
+
+```
+bin/remo.mjs        CLI
+src/config.mjs      トークン保管（OS別パス、権限600）
+src/remo-client.mjs Nature Cloud API クライアント（レート制限＋キャッシュ）
+src/server.mjs      ローカル HTTP サーバ（静的配信 + /api/* 中継）
+web/                フロントエンド（素の HTML/CSS/JS、ビルド不要）
+```
+
+ブラウザは `/api/*` としか通信しない。アクセストークンはサーバプロセス内に留まり、
+ページ側には一切渡らない。
+
+## レート制限への対応
+
+Nature Cloud API は **1アカウントあたり 5分で 30リクエスト**。超過すると 429 になる。
+この制限は緩くないので、設計の中心に据えている。
+
+- **クライアント側の滑走窓** — 直近5分の送信数を自前で数え、上限に達する前に手前で止める。
+  読み取り系には予約枠（3リクエスト分）を残し、操作系が制限で弾かれないようにする。
+- **GET のキャッシュ（15秒）と同時リクエストの合流** — 複数タブを開いても実リクエストは増えない。
+- **操作のデバウンス（700ms）** — 「+」を連打しても送信は1回。
+  実測: 3クリック（25→22℃）で API リクエストは **1回**。
+- **POST のレスポンスで状態を更新** — 送信後に再取得しないので1操作1リクエスト。
+- **ポーリングは60秒間隔、非表示タブでは停止** — 1回の更新で2リクエスト使うため、
+  60秒間隔で5分あたり10リクエスト。残り20を操作用に確保する。
+- **残量の可視化** — 画面下部に `X-Rate-Limit-Remaining` の実値を表示。
+
+## 仕様上の注意
+
+- Remo は赤外線を一方的に送るだけなので、API が返す状態は
+  **「Remo が最後に送った内容の記憶」**。純正リモコンを直接操作すると実機とズレる。
+- `auto` モードの `temperature` は絶対温度ではなく**基準からのオフセット**（例: -2〜+2）。
+  UI 側でオフセット表示に切り替えている。
+- モードごとに温度・風量の許容値が異なる（`blow` は温度指定なし、`dry` は風量指定なしなど）。
+- POST と GET でフィールド名が違う（送信 `temperature`/`operation_mode`/`air_volume` に対し、
+  取得 `temp`/`mode`/`vol`）。
+
+## デスクトップアプリ化
+
+`src/server.mjs` の `createRemoServer()` はフレームワークに依存しない Node の
+リクエストハンドラなので、Electron のメインプロセスからそのまま起動して
+`BrowserWindow` で `http://127.0.0.1:<port>` を読むだけで移行できる。
+`web/` はビルド不要の素の HTML/CSS/JS なので、そのまま同梱できる。
+
+Tauri を選ぶ場合はフロントエンド（`web/`）をそのまま使い、`src/remo-client.mjs` 相当を
+Rust 側に書き直して `invoke` で繋ぐ形になる。バイナリは小さくなるが、
+バックエンドの書き直しが必要。
+
+## セキュリティ
+
+- サーバは `127.0.0.1` のみにバインドする（LAN に露出しない）。
+- DNS リバインディング対策として `Host` ヘッダを localhost 系に限定。
+- CSRF 対策としてクロスオリジンからの `/api/*` 呼び出しを拒否。
+- 設定ファイルは権限 600 で保存し、`.gitignore` 済み。
