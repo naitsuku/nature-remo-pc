@@ -4,3 +4,5 @@ dist/
 # 絶対にコミットしない: ローカル設定（アクセストークンを含む）
 config.json
 .env
+dist/
+build/icon-mac.svg

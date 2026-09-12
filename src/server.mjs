@@ -143,7 +143,11 @@ export function startServer({ port = 7645 } = {}) {
   const server = createServer(createRemoServer());
   return new Promise((resolve, reject) => {
     server.on('error', reject);
-    server.listen(port, HOST, () => resolve({ server, url: `http://${HOST}:${port}` }));
+    // port 0 を渡すと OS が空きポートを割り当てるので、実際の値を読み直す
+    server.listen(port, HOST, () => {
+      const actual = server.address().port;
+      resolve({ server, port: actual, url: `http://${HOST}:${actual}` });
+    });
   });
 }
 

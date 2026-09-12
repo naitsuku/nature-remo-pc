@@ -1,6 +1,13 @@
 // ローカル Web UI のフロント。バックエンド (/api/*) 経由でのみ Nature API に触る。
 const $ = (id) => document.getElementById(id);
 
+// Electron から ?chrome=hidden-inset で開かれた場合、ヘッダーを
+// macOS の信号機ボタンに合わせて調整する（ブラウザ単体では何も起きない）。
+{
+  const chrome = new URLSearchParams(location.search).get('chrome');
+  if (chrome) document.documentElement.dataset.chrome = chrome;
+}
+
 const MODE_JA  = { cool: '冷房', warm: '暖房', dry: '除湿', blow: '送風', auto: '自動' };
 const MODE_ORDER = ['cool', 'warm', 'dry', 'blow', 'auto'];
 const VOL_JA   = { '1': '1', '2': '2', '3': '3', '4': '4', auto: '自動' };

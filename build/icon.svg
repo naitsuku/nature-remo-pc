@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#3b86ff"/>
+      <stop offset="0.55" stop-color="#2f6fed"/>
+      <stop offset="1" stop-color="#1f4fc4"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#d9e6ff" stop-opacity="0.85"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="26" flood-color="#0b2a63" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" rx="228" ry="228" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="228" ry="228" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
+
+  <g filter="url(#soft)">
+    <!-- 温度ダイヤルの外周（下を開けたゲージ） -->
+    <path d="M 270 700 A 280 280 0 1 1 754 700"
+          fill="none" stroke="#0b2a63" stroke-opacity="0.22" stroke-width="66" stroke-linecap="round"/>
+    <path d="M 270 700 A 280 280 0 1 1 754 700"
+          fill="none" stroke="url(#arc)" stroke-width="52" stroke-linecap="round"
+          stroke-dasharray="1080" stroke-dashoffset="300"/>
+    <!-- 目盛りの現在位置 -->
+    <circle cx="700" cy="644" r="34" fill="#ffffff"/>
+  </g>
+
+  <!-- 温度表示 -->
+  <text x="512" y="560" text-anchor="middle" fill="#ffffff"
+        font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="268" font-weight="300" letter-spacing="-8">23</text>
+  <text x="512" y="672" text-anchor="middle" fill="#ffffff" fill-opacity="0.72"
+        font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="88" font-weight="400">°C</text>
+</svg>

@@ -179,3 +179,19 @@ input[type="range"]::-moz-range-thumb {
   .temp-val { font-size: 52px; }
   .step { width: 48px; height: 48px; }
 }
+
+/* ---- Electron（デスクトップアプリ）用の調整 ---- */
+/* macOS は titleBarStyle: hiddenInset なので、信号機ボタンの分だけヘッダーを
+   右に逃がし、タイトルバー代わりにドラッグ領域を与える。 */
+[data-chrome="hidden-inset"] .app { padding-top: 10px; }
+[data-chrome="hidden-inset"] .top {
+  padding: 8px 0 8px 76px;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+/* ドラッグ領域の中にあるボタンはクリックできる必要がある */
+[data-chrome] .top button,
+[data-chrome] .top a { -webkit-app-region: no-drag; }
+
+/* Windows / Linux は通常のタイトルバーがあるので、上部を少し詰めるだけ */
+[data-chrome="frame"] .top { padding-top: 2px; }

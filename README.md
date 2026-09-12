@@ -1,7 +1,11 @@
 # Nature Remo PC
 
-Nature Remo を PC から操作する。CLI と ローカル Web UI。エアコンの温度制御が主目的。
-依存パッケージゼロ（Node.js 18+ の標準機能のみ）。macOS / Windows / Linux で同じコードが動く。
+Nature Remo を PC から操作する。デスクトップアプリ / CLI / ローカル Web UI。
+エアコンの温度制御が主目的。Nature 非公式の個人用クライアント。
+
+アプリ本体は依存パッケージゼロ（Node.js 18+ の標準機能のみ）で、
+macOS / Windows / Linux で同じコードが動く。Electron と electron-builder は
+パッケージングのためだけの devDependency。
 
 ## セットアップ
 
@@ -20,13 +24,38 @@ node bin/remo.mjs login <アクセストークン>
 
 環境変数 `NATURE_REMO_TOKEN` でも指定でき、そちらが優先される。
 
-## ローカル Web UI
+## デスクトップアプリ（Electron）
 
 ```bash
 npm start
 ```
 
+ウィンドウのサイズと位置は終了時に保存され、次回復元される。多重起動すると既存の
+ウィンドウが前面に出る。
+
+## ローカル Web UI（ブラウザ版）
+
+```bash
+npm run serve
+```
+
 `http://127.0.0.1:7645` が既定ブラウザで開く。`--no-open` で自動起動を抑止、`PORT` で変更可能。
+Electron 版とまったく同じ画面で、同じトークンを共有する。
+
+## 配布パッケージのビルド
+
+```bash
+npm run dist:mac    # dmg + zip（arm64 / x64）
+npm run dist:win    # NSIS インストーラ + ポータブル（x64 / arm64）
+npm run dist        # 両方
+npm run pack        # 未圧縮の .app / unpacked のみ（動作確認用）
+```
+
+macOS から Windows 版をビルドするには wine が必要（`brew install --cask wine-stable`）。
+
+**署名していない**ので、配布して他人の環境で開くと警告が出る。自分で使う分には、
+macOS なら初回だけ右クリック →「開く」、Windows なら SmartScreen の
+「詳細情報」→「実行」で起動できる。
 
 ## CLI
 
@@ -51,12 +80,18 @@ node bin/remo.mjs raw /1/devices
 ## 構成
 
 ```
+electron/main.js    Electron メインプロセス（サーバ起動・ウィンドウ・メニュー）
 bin/remo.mjs        CLI
 src/config.mjs      トークン保管（OS別パス、権限600）
 src/remo-client.mjs Nature Cloud API クライアント（レート制限＋キャッシュ）
 src/server.mjs      ローカル HTTP サーバ（静的配信 + /api/* 中継）
 web/                フロントエンド（素の HTML/CSS/JS、ビルド不要）
+build/              アプリアイコン（icon.svg が原本、png/icns はそこから生成）
 ```
+
+Electron・ブラウザ・CLI の 3 つが `src/` を共有していて、フロントエンドは
+どちらの入り口でも同じ `web/` を読む。Electron 版はサーバを子プロセスではなく
+メインプロセス内で起動し、ポートは OS に割り当てさせる（固定ポートの衝突を避ける）。
 
 ブラウザは `/api/*` としか通信しない。アクセストークンはサーバプロセス内に留まり、
 ページ側には一切渡らない。
@@ -86,20 +121,19 @@ Nature Cloud API は **1アカウントあたり 5分で 30リクエスト**。�
 - POST と GET でフィールド名が違う（送信 `temperature`/`operation_mode`/`air_volume` に対し、
   取得 `temp`/`mode`/`vol`）。
 
-## デスクトップアプリ化
+## Tauri に移る場合
 
-`src/server.mjs` の `createRemoServer()` はフレームワークに依存しない Node の
-リクエストハンドラなので、Electron のメインプロセスからそのまま起動して
-`BrowserWindow` で `http://127.0.0.1:<port>` を読むだけで移行できる。
-`web/` はビルド不要の素の HTML/CSS/JS なので、そのまま同梱できる。
-
-Tauri を選ぶ場合はフロントエンド（`web/`）をそのまま使い、`src/remo-client.mjs` 相当を
-Rust 側に書き直して `invoke` で繋ぐ形になる。バイナリは小さくなるが、
-バックエンドの書き直しが必要。
+フロントエンド（`web/`）はそのまま使えるが、`src/remo-client.mjs` 相当を Rust 側に
+書き直して `invoke` で繋ぐ必要がある。バイナリは 90〜130MB から数MBまで小さくなる。
+現状の Electron 版はバックエンドを一切書き直さずに済んでいるのが利点。
 
 ## セキュリティ
 
 - サーバは `127.0.0.1` のみにバインドする（LAN に露出しない）。
 - DNS リバインディング対策として `Host` ヘッダを localhost 系に限定。
 - CSRF 対策としてクロスオリジンからの `/api/*` 呼び出しを拒否。
+- 静的配信はパスを正規化したうえで `web/` 配下に収まることを確認する。
 - 設定ファイルは権限 600 で保存し、`.gitignore` 済み。
+- レンダラは `nodeIntegration: false` / `contextIsolation: true` / `sandbox: true`。
+  ページに Node の権限を渡さず、バックエンドには HTTP 越しにしか触れない。
+- 自分のオリジン以外への遷移を禁止し、外部リンクは既定ブラウザに投げる。
