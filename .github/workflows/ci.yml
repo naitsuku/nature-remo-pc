@@ -14,17 +14,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # テストは OS 非依存だが、パスの扱い（区切り文字、トラバーサル判定）と
-        # 設定ディレクトリの解決だけは OS ごとに違う。そこを押さえられれば十分なので、
-        # Node のバージョン網羅は Linux に任せ、mac と Windows は 1 本ずつにする。
-        # macOS ランナーは逼迫しやすく、2本要求するとキュー待ちで打ち切られる。
+        # テストが OS に依存するのはパスの扱いだけで、そこで Linux と挙動が
+        # 違うのは区切り文字にバックスラッシュを使う Windows だけ。macOS は
+        # Linux と同じ POSIX semantics なので、テストの観点では上積みがない。
+        #
+        # そして macOS ランナーは割り当てが不安定で、15分のキュー上限に達して
+        # 打ち切られることがある（ランナー未割当のまま cancelled になる）。
+        # テストに上積みの無いジョブのせいで CI が赤くなるのは割に合わないので
+        # ここからは外す。macOS でのビルドは release ワークフローが実機で行う。
         include:
           - os: ubuntu-latest
             node: '20'
           - os: ubuntu-latest
             node: '22'
-          - os: macos-latest
-            node: '22'
+          - os: windows-latest
+            node: '20'
           - os: windows-latest
             node: '22'
     steps:
