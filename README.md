@@ -1,11 +1,39 @@
 # Nature Remo PC
 
+[![CI](https://github.com/naitsuku/nature-remo-pc/actions/workflows/ci.yml/badge.svg)](https://github.com/naitsuku/nature-remo-pc/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Nature Remo を PC から操作する。デスクトップアプリ / CLI / ローカル Web UI。
-エアコンの温度制御が主目的。Nature 非公式の個人用クライアント。
+エアコンの温度制御が主目的。
 
 アプリ本体は依存パッケージゼロ（Node.js 18+ の標準機能のみ）で、
 macOS / Windows / Linux で同じコードが動く。Electron と electron-builder は
 パッケージングのためだけの devDependency。
+
+> [!IMPORTANT]
+> **これは非公式のソフトウェアです。** Nature 株式会社とは一切関係がなく、
+> 同社による承認・支援・保証を受けていません。「Nature Remo」は同社の製品名です。
+> 公開されている [Nature Cloud API](https://developer.nature.global/) を
+> 利用する、いち個人が作ったクライアントにすぎません。
+
+---
+
+**English** — An unofficial desktop app, CLI, and local web UI for controlling
+[Nature Remo](https://nature.global/) smart remotes from a PC, focused on air
+conditioner temperature control. Nature ships mobile apps but no desktop client,
+so this drives the public Cloud API directly.
+
+The app itself has **zero runtime dependencies** (Node.js 18+ built-ins only) and
+the same code runs on macOS, Windows, and Linux; Electron is used only for
+packaging. The Cloud API allows just 30 requests per 5 minutes per account, so
+request budgeting — debounced controls, response-driven state updates, cached
+reads, and paused polling — is the center of the design rather than an
+afterthought. See [レート制限への対応](#レート制限への対応).
+
+Not affiliated with, endorsed by, or supported by Nature Inc.
+The UI is in Japanese, as is the rest of this README.
+
+---
 
 ## セットアップ
 
@@ -155,3 +183,24 @@ Nature Cloud API は **1アカウントあたり 5分で 30リクエスト**。�
 - レンダラは `nodeIntegration: false` / `contextIsolation: true` / `sandbox: true`。
   ページに Node の権限を渡さず、バックエンドには HTTP 越しにしか触れない。
 - 自分のオリジン以外への遷移を禁止し、外部リンクは既定ブラウザに投げる。
+
+## 開発
+
+```bash
+npm test     # ネットワークにもトークンにも触れないテスト
+npm run serve  # ブラウザ版で動かす（Electron のビルド不要）
+npm start      # デスクトップアプリとして動かす
+```
+
+テストは静的配信・パストラバーサル拒否・DNS リバインディング対策・CSRF 対策・
+レート制限の滑走窓・キャッシュの合流を検証する。Nature API には一切接続しないので、
+トークンが無くても、CI でも同じように走る。
+
+## 免責
+
+作者はこのソフトウェアの使用によって生じたいかなる損害についても責任を負わない。
+エアコンという実機を操作するソフトウェアなので、挙動を理解したうえで使うこと。
+
+## ライセンス
+
+[MIT](LICENSE)

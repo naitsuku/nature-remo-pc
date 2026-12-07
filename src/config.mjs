@@ -7,6 +7,9 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync, chmodSync } from 'n
 const APP = 'nature-remo-pc';
 
 export function configDir() {
+  // テストや可搬運用のために保存先を差し替えられるようにする
+  const override = process.env.NATURE_REMO_CONFIG_DIR?.trim();
+  if (override) return override;
   switch (platform()) {
     case 'darwin':
       return join(homedir(), 'Library', 'Application Support', APP);

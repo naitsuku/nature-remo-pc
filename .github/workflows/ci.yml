@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: test (Node ${{ matrix.node }} / ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # アプリ本体は依存ゼロなので、テストに node_modules は要らない。
+      # electron / electron-builder はパッケージング専用の devDependency。
+      - name: 構文チェック
+        shell: bash
+        run: |
+          for f in src/*.mjs bin/*.mjs electron/*.js web/app.js test/*.mjs; do
+            node --check "$f"
+          done
+
+      - name: テスト
+        run: npm test

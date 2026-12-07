@@ -122,12 +122,33 @@ function buildMenu() {
       label: 'ヘルプ',
       submenu: [
         {
+          label: 'Nature 非公式のソフトウェアです',
+          click: () => {
+            dialog.showMessageBox(mainWindow, {
+              type: 'info',
+              title: 'このアプリについて',
+              message: 'Nature Remo PC（非公式）',
+              detail:
+                'Nature 株式会社とは関係がなく、同社による承認・支援・保証を受けていません。\n' +
+                '「Nature Remo」は同社の製品名です。公開されている Nature Cloud API を\n' +
+                '利用する個人製作のクライアントです。\n\n' +
+                'MIT License / https://github.com/naitsuku/nature-remo-pc',
+              buttons: ['OK'],
+            });
+          },
+        },
+        { type: 'separator' },
+        {
           label: 'アクセストークンを発行 (home.nature.global)',
           click: () => shell.openExternal('https://home.nature.global/'),
         },
         {
           label: 'Nature API ドキュメント',
           click: () => shell.openExternal('https://developer.nature.global/'),
+        },
+        {
+          label: 'ソースコード (GitHub)',
+          click: () => shell.openExternal('https://github.com/naitsuku/nature-remo-pc'),
         },
       ],
     },

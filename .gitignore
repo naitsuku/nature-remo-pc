@@ -1,8 +1,13 @@
 node_modules/
 dist/
 *.log
-# 絶対にコミットしない: ローカル設定（アクセストークンを含む）
+
+# ローカル設定。アクセストークンを含むので絶対にコミットしない
 config.json
 .env
-dist/
+
+# ビルド中間物（build/icon.svg から生成される）
 build/icon-mac.svg
+
+# macOS
+.DS_Store

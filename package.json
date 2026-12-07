@@ -1,7 +1,7 @@
 {
   "name": "nature-remo-pc",
   "version": "0.1.0",
-  "description": "Nature Remo をPCから操作する（デスクトップアプリ / CLI / ローカルWeb UI）",
+  "description": "Nature Remo をPCから操作する非公式デスクトップアプリ（エアコンの温度制御・CLI・ローカルWeb UI）",
   "type": "module",
   "main": "electron/main.js",
   "bin": {
@@ -14,7 +14,8 @@
     "dist": "electron-builder --mac --win",
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
-    "pack": "electron-builder --dir"
+    "pack": "electron-builder --dir",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18"
@@ -37,7 +38,8 @@
       "src/**/*",
       "web/**/*",
       "package.json",
-      "!**/*.map"
+      "!**/*.map",
+      "!test/**/*"
     ],
     "mac": {
       "category": "public.app-category.utilities",
@@ -122,5 +124,22 @@
     "portable": {
       "artifactName": "${productName}-${version}-win-${arch}-portable.${ext}"
     }
-  }
+  },
+  "keywords": [
+    "nature-remo",
+    "smart-home",
+    "air-conditioner",
+    "electron",
+    "hvac",
+    "iot"
+  ],
+  "homepage": "https://github.com/naitsuku/nature-remo-pc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naitsuku/nature-remo-pc.git"
+  },
+  "bugs": {
+    "url": "https://github.com/naitsuku/nature-remo-pc/issues"
+  },
+  "author": "naitsuku"
 }
